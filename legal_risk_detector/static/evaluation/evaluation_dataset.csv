@@ -1,0 +1,11 @@
+text,true_label
+"The tenant shall pay a monthly rent of Rs. 15,000.",Rent
+"Rent must be paid on or before the 5th of every month via bank transfer.",Rent
+"The demised premises is located at 456 Elm St, New Delhi.",Property description
+"The landlord agrees to let out the residential property.",Property description
+"Either party may terminate this agreement with a 30-day written notice.",Termination
+"The landlord can terminate the lease immediately if rent is unpaid.",Termination
+"The tenant is responsible for day-to-day minor maintenance.",Maintenance
+"Major structural repairs and seepage will be handled by the landlord.",Maintenance
+"Any disputes arising shall be resolved through binding arbitration.",Dispute resolution
+"The courts of New Delhi shall have exclusive jurisdiction over any disputes.",Dispute resolution

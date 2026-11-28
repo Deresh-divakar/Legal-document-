@@ -1,0 +1,11 @@
+{
+  "reasonable time": "Fails to specify an exact deadline (e.g., in days). This can lead to disputes over what 'reasonable' means.",
+  "as soon as possible": "Creates an open-ended timeframe. Replace with a specific date or maximum number of days.",
+  "appropriate amount": "Lacks financial clarity. The exact amount or calculation formula must be stated.",
+  "other charges": "Hidden cost risk. All potential charges must be explicitly listed.",
+  "if necessary": "Highly subjective. Defines no objective criteria for when the action is required.",
+  "at the discretion of": "Gives one-sided power to one party without objective constraints.",
+  "etc.": "In legal contracts, lists should be exhaustive or strictly bounded. 'Etc.' creates unbounded obligations.",
+  "mutually agreed upon": "If this refers to a future agreement, it creates an 'agreement to agree' which is legally weak.",
+  "best efforts": "Ambiguous standard of performance. Does not define what constitutes a breach of effort."
+}

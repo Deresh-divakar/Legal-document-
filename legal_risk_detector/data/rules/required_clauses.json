@@ -1,0 +1,22 @@
+{
+  "rent_agreement": [
+    "Parties",
+    "Property description",
+    "Rent",
+    "Security deposit",
+    "Term / Possession",
+    "Termination",
+    "Maintenance",
+    "Dispute resolution"
+  ],
+  "sale_agreement": [
+    "Parties",
+    "Property description",
+    "Consideration / Payment",
+    "Title and Ownership",
+    "Possession",
+    "Indemnity",
+    "Registration",
+    "Dispute resolution"
+  ]
+}

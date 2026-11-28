@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0F2027">
+  <title>Model Performance · Legal Risk Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .eval-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 40px; }
+    .eval-card { background: var(--white); padding: 25px; border-radius: 6px; border: 1px solid var(--line); border-top: 3px solid var(--teal); box-shadow: var(--shadow); text-align: center; }
+    .eval-card h3 { font-size: 13px; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .eval-card .val { font-size: 32px; font-weight: 700; color: var(--ink); line-height: 1; }
+    .matrix-wrapper { background: var(--white); padding: 30px; border-radius: 6px; border: 1px solid var(--line); box-shadow: var(--shadow); text-align: center; }
+    .matrix-wrapper img { max-width: 100%; height: auto; border-radius: 4px; }
+    .no-eval-alert { background: #FFF3CD; border-left: 4px solid #FFC107; padding: 20px; color: #856404; font-size: 14px; margin-top: 40px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="Legal Risk Review home">
+      <span class="brand-mark" aria-hidden="true">LR</span>
+      <span class="brand-name">Legal Risk Review</span>
+    </a>
+    <a class="button button-secondary header-action" href="{{ url_for('index') }}">New review <span aria-hidden="true">&#8594;</span></a>
+  </header>
+
+  <main class="page-shell results-page">
+    <div class="results-heading">
+      <div>
+        <p class="eyebrow">EMPIRICAL CLASSIFICATION PERFORMANCE</p>
+        <h1>Model Accuracy Dashboard</h1>
+        <p class="intro-copy">Evaluation of the Transformer NLP model on the manually verified ground-truth dataset. This establishes baseline capability, distinct from individual document risk scoring.</p>
+      </div>
+    </div>
+
+    {% if eval_exists %}
+      <div class="eval-cards">
+        <div class="eval-card">
+          <h3>Accuracy</h3>
+          <div class="val">{{ (metrics.accuracy * 100)|round(2) }}%</div>
+        </div>
+        <div class="eval-card">
+          <h3>Macro Precision</h3>
+          <div class="val">{{ (metrics.precision_macro * 100)|round(2) }}%</div>
+        </div>
+        <div class="eval-card">
+          <h3>Macro Recall</h3>
+          <div class="val">{{ (metrics.recall_macro * 100)|round(2) }}%</div>
+        </div>
+        <div class="eval-card">
+          <h3>F1-Score</h3>
+          <div class="val">{{ (metrics.f1_macro * 100)|round(2) }}%</div>
+        </div>
+        <div class="eval-card">
+          <h3>Evaluated Clauses</h3>
+          <div class="val">{{ metrics.total_clauses }}</div>
+        </div>
+      </div>
+
+      <div class="matrix-wrapper">
+        <h2 style="font-family: 'Source Serif 4', Georgia, serif; margin-bottom: 20px;">Confusion Matrix</h2>
+        <img src="{{ url_for('static', filename='evaluation/confusion_matrix.png') }}" alt="Model Confusion Matrix">
+      </div>
+    {% else %}
+      <div class="no-eval-alert">
+        <strong>Model evaluation has not been performed yet.</strong><br>
+        Please populate the <code>evaluation/evaluation_dataset.csv</code> file with ground-truth data and run the <code>evaluate_model.py</code> script to generate actual performance metrics.
+      </div>
+    {% endif %}
+
+    <footer class="page-footer" style="margin-top: 50px;">
+      <p>{{ disclaimer }}</p>
+    </footer>
+  </main>
+</body>
+</html>

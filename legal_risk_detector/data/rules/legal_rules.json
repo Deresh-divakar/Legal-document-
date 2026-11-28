@@ -1,0 +1,23 @@
+[
+  {
+    "rule_id": "R001",
+    "category": "Registration",
+    "condition": "Lease duration > 11 months without registration clause",
+    "description": "Under Section 17 of the Registration Act, 1908, a lease of immovable property from year to year, or for any term exceeding one year, must be compulsorily registered.",
+    "severity": "High"
+  },
+  {
+    "rule_id": "R002",
+    "category": "Penalty",
+    "condition": "Exorbitant late fee (e.g., > 24% per annum)",
+    "description": "Under the Indian Contract Act, 1872 (Section 74), penalties for breach must be reasonable. Exorbitant interest rates are likely unenforceable as 'in terrorem' (a threat).",
+    "severity": "Medium"
+  },
+  {
+    "rule_id": "R003",
+    "category": "Termination",
+    "condition": "Landlord can terminate without notice, but tenant cannot",
+    "description": "One-sided termination clauses create severe contractual imbalance. Standard practice and equity require mutual notice periods.",
+    "severity": "High"
+  }
+]

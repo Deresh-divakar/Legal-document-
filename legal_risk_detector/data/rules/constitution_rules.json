@@ -1,0 +1,20 @@
+[
+  {
+    "id": "C-14",
+    "source": "Constitution of India, Article 14",
+    "text": "The State shall not deny to any person equality before the law or the equal protection of the laws within the territory of India.",
+    "category": "Equality/Fairness"
+  },
+  {
+    "id": "C-21",
+    "source": "Constitution of India, Article 21",
+    "text": "No person shall be deprived of his life or personal liberty except according to procedure established by law.",
+    "category": "Liberty/Coercion"
+  },
+  {
+    "id": "C-300A",
+    "source": "Constitution of India, Article 300A",
+    "text": "Persons not to be deprived of property save by authority of law.",
+    "category": "Property Rights"
+  }
+]

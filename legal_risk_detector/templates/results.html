@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0F2027">
+  <title>Analysis Results · Legal Risk Review</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% set profile = results["risk_profile"] %}
+  {% set breakdown = profile["breakdown"] %}
+  {% set risk_class = profile["risk_level"]|lower %}
+  {% set entities = results["entities"] %}
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="Legal Risk Review home">
+      <span class="brand-mark" aria-hidden="true">LR</span>
+      <span class="brand-name">Legal Risk Review</span>
+    </a>
+    <div style="display: flex; gap: 15px; align-items: center;">
+      <a href="{{ url_for('model_performance') }}" class="nav-link" style="font-size: 12px; font-weight: 600; color: var(--teal-dark); text-decoration: none;">Model Performance</a>
+      <a class="button button-secondary header-action" href="{{ url_for('index') }}">New review <span aria-hidden="true">&#8594;</span></a>
+    </div>
+  </header>
+
+  <main class="page-shell results-page">
+    <div class="results-heading">
+      <div>
+        <p class="eyebrow">DOCUMENT ANALYSIS</p>
+        <h1>Review findings</h1>
+        <p class="filename-line"><span class="file-type-mark" aria-hidden="true">FILE</span>{{ filename }}</p>
+      </div>
+      <span class="status-label"><span class="status-dot" aria-hidden="true"></span>Analysis complete</span>
+    </div>
+
+    <section class="summary-grid" aria-label="Overall risk summary">
+      <article class="score-panel risk-{{ risk_class }}">
+        <div class="score-heading">
+          <div>
+            <p class="eyebrow">OVERALL RISK</p>
+            <p class="score-value">{{ profile["total_score"] }}<span>/100</span></p>
+          </div>
+          <span class="risk-badge">{{ profile["risk_level"] }} risk</span>
+        </div>
+        <div class="score-track" role="img" aria-label="Risk score {{ profile['total_score'] }} out of 100">
+          <span style="width: {{ profile['total_score'] }}%"></span>
+        </div>
+        <p class="score-caption">Weighted summary of detected issues</p>
+      </article>
+
+      <article class="summary-stat">
+        <span class="stat-label">Ambiguities</span>
+        <strong>{{ results["ambiguities"]|length }}</strong>
+        <span class="stat-foot">Flagged clauses</span>
+      </article>
+      <article class="summary-stat">
+        <span class="stat-label">Clause overlaps</span>
+        <strong>{{ results["contradictions"]|length }}</strong>
+        <span class="stat-foot">Similar clause pairs</span>
+      </article>
+      <article class="summary-stat">
+        <span class="stat-label">Missing sections</span>
+        <strong>{{ results["missing_clauses"]|length }}</strong>
+        <span class="stat-foot">Expected categories</span>
+      </article>
+    </section>
+
+    <!-- Disambiguation note -->
+    <div style="background-color: #F8FAF9; padding: 10px 15px; border-left: 2px solid var(--teal); margin-bottom: 20px; font-size: 12px; color: var(--ink-soft);">
+      <strong>Note:</strong> The Risk Score above evaluates the contractual danger within this specific document based on rules and cosine similarity. It does <em>not</em> represent the underlying NLP classification accuracy. To view empirical model accuracy on our baseline dataset, see the <a href="{{ url_for('model_performance') }}" style="color: var(--teal-dark); font-weight: 600;">Model Performance Dashboard</a>.
+    </div>
+
+    <nav class="tab-list" role="tablist" aria-label="Analysis sections">
+      <button class="tab-button is-active" id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="panel-overview" tabindex="0" data-tab="overview">Overview</button>
+      <button class="tab-button" id="tab-ambiguities" type="button" role="tab" aria-selected="false" aria-controls="panel-ambiguities" tabindex="-1" data-tab="ambiguities">Ambiguities <span class="tab-count">{{ results["ambiguities"]|length }}</span></button>
+      <button class="tab-button" id="tab-contradictions" type="button" role="tab" aria-selected="false" aria-controls="panel-contradictions" tabindex="-1" data-tab="contradictions">Contradictions <span class="tab-count">{{ results["contradictions"]|length }}</span></button>
+      <button class="tab-button" id="tab-missing" type="button" role="tab" aria-selected="false" aria-controls="panel-missing" tabindex="-1" data-tab="missing">Missing clauses <span class="tab-count">{{ results["missing_clauses"]|length }}</span></button>
+      <button class="tab-button" id="tab-entities" type="button" role="tab" aria-selected="false" aria-controls="panel-entities" tabindex="-1" data-tab="entities">Entities</button>
+    </nav>
+
+    <section class="tab-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
+      <div class="panel-title-row">
+        <div><p class="eyebrow">AT A GLANCE</p><h2>Risk breakdown</h2></div>
+      </div>
+      <div class="breakdown-grid">
+        {% for key, label in [("ambiguity", "Ambiguities"), ("contradiction", "Clause overlaps"), ("missing_clauses", "Missing clauses"), ("compliance", "Compliance risks")] %}
+        <article class="breakdown-item">
+          <span>{{ label }}</span>
+          <strong>{{ breakdown.get(key, 0) }}</strong>
+        </article>
+        {% endfor %}
+      </div>
+
+      <div class="section-heading"><div><p class="eyebrow">LEGAL REVIEW</p><h2>Compliance findings</h2></div></div>
+      {% if results["compliance_risks"] %}
+        <div class="finding-list">
+        {% for risk in results["compliance_risks"] %}
+          {% for finding in risk["findings"] %}
+          <article class="finding-card severity-critical">
+            <div class="finding-meta"><span class="severity-mark">Critical</span><span>Clause {{ risk["clause"] }}</span></div>
+            <h3>{{ finding["finding"] }}</h3>
+            <p>{{ finding["reason"] }}</p>
+            <p class="recommendation"><strong>Recommendation</strong>{{ finding["recommendation"] }}</p>
+          </article>
+          {% endfor %}
+        {% endfor %}
+        </div>
+      {% else %}
+        <p class="empty-state">No compliance findings were returned for this document.</p>
+      {% endif %}
+    </section>
+
+    <section class="tab-panel" id="panel-ambiguities" role="tabpanel" aria-labelledby="tab-ambiguities" data-panel="ambiguities" hidden>
+      <div class="panel-title-row"><div><p class="eyebrow">WORDING REVIEW</p><h2>Ambiguities</h2></div></div>
+      {% if results["ambiguities"] %}
+      <div class="finding-list">
+        {% for ambiguity in results["ambiguities"] %}
+        <article class="finding-card">
+          <div class="finding-meta"><span class="severity-mark severity-medium">Review</span><span>Clause {{ ambiguity["clause_number"] }}</span></div>
+          <h3>Clause {{ ambiguity["clause_number"] }}</h3>
+          <p class="source-text">{{ ambiguity["clause_text"] }}</p>
+          {% for finding in ambiguity["findings"] %}
+          <div class="detail-row"><strong>Term: “{{ finding["term_found"] }}”</strong><p>{{ finding["reason"] }}</p></div>
+          <p class="recommendation"><strong>Recommendation</strong>{{ finding["recommendation"] }}</p>
+          {% endfor %}
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}<p class="empty-state">No ambiguity findings were returned.</p>{% endif %}
+    </section>
+
+    <section class="tab-panel" id="panel-contradictions" role="tabpanel" aria-labelledby="tab-contradictions" data-panel="contradictions" hidden>
+      <div class="panel-title-row"><div><p class="eyebrow">CLAUSE COMPARISON</p><h2>Contradictions &amp; overlaps</h2></div></div>
+      {% if results["contradictions"] %}
+      <div class="finding-list">
+        {% for contradiction in results["contradictions"] %}
+        <article class="finding-card">
+          <div class="finding-meta"><span class="severity-mark severity-high">Similarity {{ contradiction["similarity_score"] }}</span><span>Clauses {{ contradiction["clause_1"] }} and {{ contradiction["clause_2"] }}</span></div>
+          <div class="clause-pair">
+            <div><span class="clause-label">Clause {{ contradiction["clause_1"] }}</span><p>{{ clause_texts.get(contradiction["clause_1"]|string, "Text unavailable.") }}</p></div>
+            <div><span class="clause-label">Clause {{ contradiction["clause_2"] }}</span><p>{{ clause_texts.get(contradiction["clause_2"]|string, "Text unavailable.") }}</p></div>
+          </div>
+          <p>{{ contradiction["reason"] }}</p>
+          <p class="recommendation"><strong>Recommendation</strong>{{ contradiction["recommendation"] }}</p>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}<p class="empty-state">No highly similar clause pairs were detected.</p>{% endif %}
+    </section>
+
+    <section class="tab-panel" id="panel-missing" role="tabpanel" aria-labelledby="tab-missing" data-panel="missing" hidden>
+      <div class="panel-title-row"><div><p class="eyebrow">DOCUMENT COMPLETENESS</p><h2>Missing standard clauses</h2></div></div>
+      {% if results["missing_clauses"] %}
+      <div class="finding-list">
+        {% for missing in results["missing_clauses"] %}
+        <article class="finding-card">
+          <div class="finding-meta"><span class="severity-mark severity-medium">Expected section</span></div>
+          <h3>{{ missing["category"] }}</h3>
+          <p>{{ missing["reason"] }}</p>
+          <p class="recommendation"><strong>Recommendation</strong>{{ missing["recommendation"] }}</p>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}<p class="empty-state">No required clause categories appear to be missing.</p>{% endif %}
+    </section>
+
+    <section class="tab-panel" id="panel-entities" role="tabpanel" aria-labelledby="tab-entities" data-panel="entities" hidden>
+      <div class="panel-title-row"><div><p class="eyebrow">DOCUMENT DETAILS</p><h2>Extracted entities</h2></div></div>
+      <div class="entity-grid">
+        {% if entities["LANDLORD_NAME"] %}<article class="entity-item"><span>Landlord</span><strong>{{ entities["LANDLORD_NAME"] }}</strong></article>{% endif %}
+        {% if entities["TENANT_NAME"] %}<article class="entity-item"><span>Tenant</span><strong>{{ entities["TENANT_NAME"] }}</strong></article>{% endif %}
+        {% if entities["ROLES"] %}<article class="entity-item"><span>Legal roles</span><strong>{{ entities["ROLES"]|join(", ") }}</strong></article>{% endif %}
+        {% if entities["PERSONS"] %}<article class="entity-item"><span>Persons</span><strong>{{ entities["PERSONS"]|join(", ") }}</strong></article>{% endif %}
+        {% if entities["ORG"] %}<article class="entity-item"><span>Organizations</span><strong>{{ entities["ORG"]|join(", ") }}</strong></article>{% endif %}
+        {% if entities["MONEY"] %}<article class="entity-item"><span>Monetary values</span><strong>{{ entities["MONEY"]|join(", ") }}</strong></article>{% endif %}
+        {% if entities["DATES"] %}<article class="entity-item"><span>Dates</span><strong>{{ entities["DATES"]|join(", ") }}</strong></article>{% endif %}
+      </div>
+      {% if not entities["LANDLORD_NAME"] and not entities["TENANT_NAME"] and not entities["ROLES"] and not entities["PERSONS"] and not entities["ORG"] and not entities["MONEY"] and not entities["DATES"] %}
+      <p class="empty-state">No entities were identified in this document.</p>
+      {% endif %}
+    </section>
+
+    <footer class="page-footer results-footer"><p>{{ disclaimer }}</p></footer>
+  </main>
+
+  <script>
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+    function activateTab(tab, moveFocus = false) {
+      tabs.forEach((item) => {
+        const active = item === tab;
+        item.setAttribute("aria-selected", String(active));
+        item.tabIndex = active ? 0 : -1;
+      });
+      panels.forEach((panel) => {
+        panel.hidden = panel.dataset.panel !== tab.dataset.tab;
+      });
+      if (moveFocus) tab.focus();
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activateTab(tab));
+      tab.addEventListener("keydown", (event) => {
+        let nextIndex = index;
+        if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        activateTab(tabs[nextIndex], true);
+      });
+    });
+  </script>
+</body>
+</html>
